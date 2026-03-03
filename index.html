@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sewing Planner — Romantic Vintage</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Nunito:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg: #FBF6EF;
+            --paper: #FFFCF7;
+            --ink: #2B2430;
+            --muted: #6B5E6E;
+            --border: #EADFD6;
+            --rose: #B85C72;
+            --rose-soft: #F3D4DC;
+            --shadow: 0 15px 40px rgba(43, 36, 48, 0.08);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Nunito", sans-serif;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: "Fraunces", serif;
+            letter-spacing: 0.3px;
+        }
+
+        .paper {
+            background: var(--paper);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-rose {
+            background: linear-gradient(180deg, #C46A80, #B85C72);
+            color: white;
+        }
+
+        .btn-soft {
+            background: var(--rose-soft);
+            color: #8C3A4F;
+        }
+
+        .tag {
+            background: rgba(184, 92, 114, 0.12);
+            color: #8C3A4F;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        input,
+        select {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(184, 92, 114, 0.18);
+        }
+
+        .swatch {
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <div class="max-w-6xl mx-auto px-6 py-10">
+
+        <header class="mb-10">
+            <h1 class="text-3xl font-semibold">My Sewing Studio</h1>
+            <p class="text-sm mt-2" style="color:var(--muted)">
+                A warm little home for your stash and patterns.
+            </p>
+        </header>
+
+        <!-- SEARCH + TOGGLE -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+
+            <input id="search" placeholder="Search fabrics…" class="w-full md:w-72" />
+
+            <div class="flex gap-2">
+                <button id="gridBtn" class="btn-rose px-4 py-2 rounded-xl text-sm">Swatches</button>
+                <button id="tableBtn" class="btn-soft px-4 py-2 rounded-xl text-sm">Table</button>
+            </div>
+
+        </div>
+
+        <!-- GRID VIEW -->
+        <div id="gridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- TABLE VIEW -->
+        <div id="tableView" class="hidden overflow-auto paper rounded-2xl mt-6">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr style="background:var(--rose-soft)">
+                        <th class="text-left p-3">Name</th>
+                        <th class="text-left p-3">Type</th>
+                        <th class="text-left p-3">Yards</th>
+                        <th class="text-left p-3">Width</th>
+                        <th class="text-left p-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const fabrics = [
+            { name: "Blue Floral Lawn", type: "Woven", yards: 2.5, width: 60, color: "#3A5F8F", completed: false },
+            { name: "Natural Linen", type: "Woven", yards: 1.75, width: 45, color: "#C2A878", completed: false },
+            { name: "Black Jersey", type: "Knit", yards: 0, width: 60, color: "#111111", completed: true }
+        ];
+
+        const grid = document.getElementById("gridView");
+        const tableBody = document.getElementById("tableBody");
+        const searchInput = document.getElementById("search");
+
+        function render() {
+            const query = searchInput.value.toLowerCase();
+            const filtered = fabrics.filter(f => f.name.toLowerCase().includes(query) || f.type.toLowerCase().includes(query));
+
+            grid.innerHTML = filtered.map(f => `
+    <div class="paper p-6 rounded-2xl hover:translate-y-[-2px] transition">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <div class="font-semibold">${f.name}</div>
+          <div class="text-sm" style="color:var(--muted)">${f.type}</div>
+        </div>
+        <span class="tag">${f.completed ? "Used up" : "Available"}</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="swatch w-16 h-16" style="background:${f.color}"></div>
+        <div class="text-sm">
+          <div><strong>${f.yards}</strong> yards</div>
+          <div>${f.width}" width</div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+            tableBody.innerHTML = filtered.map(f => `
+    <tr>
+      <td class="p-3">${f.name}</td>
+      <td class="p-3">${f.type}</td>
+      <td class="p-3">${f.yards}</td>
+      <td class="p-3">${f.width}"</td>
+      <td class="p-3">${f.completed ? "Used up" : "Available"}</td>
+    </tr>
+  `).join("");
+        }
+
+        render();
+
+        searchInput.addEventListener("input", render);
+
+        document.getElementById("gridBtn").onclick = () => {
+            grid.classList.remove("hidden");
+            tableView.classList.add("hidden");
+        };
+
+        document.getElementById("tableBtn").onclick = () => {
+            grid.classList.add("hidden");
+            tableView.classList.remove("hidden");
+        };
+    </script>
+
+</body>
+
+</html>
